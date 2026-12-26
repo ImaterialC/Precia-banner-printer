@@ -1,0 +1,79 @@
+name: Version Bump After Merge
+
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  bump-patch:
+    if: github.event.pull_request.merged == true && !startsWith(github.event.pull_request.title, 'chore(release):')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Bump patch version
+        id: bump
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          version_file = Path("src/precia/version.py")
+          text = version_file.read_text(encoding="utf-8")
+          match = re.search(r'^VERSION\s*=\s*"(\d+)\.(\d+)\.(\d+)"', text, re.MULTILINE)
+          if not match:
+              raise SystemExit('Could not find VERSION = "x.y.z" in src/precia/version.py')
+
+          major, minor, patch = map(int, match.groups())
+          old_version = f"{major}.{minor}.{patch}"
+          new_version = f"{major}.{minor}.{patch + 1}"
+
+          updated = re.sub(
+              r'^VERSION\s*=\s*"\d+\.\d+\.\d+"',
+              f'VERSION = "{new_version}"',
+              text,
+              count=1,
+              flags=re.MULTILINE,
+          )
+          version_file.write_text(updated, encoding="utf-8")
+
+          log_file = Path(".github/version-bumps.log")
+          existing = log_file.read_text(encoding="utf-8") if log_file.exists() else ""
+          pr_num = os.environ["PR_NUMBER"]
+          merge_sha = os.environ["MERGE_SHA"]
+          line = f"{pr_num} {old_version} {new_version} {merge_sha}\n"
+          log_file.write_text(existing + line, encoding="utf-8")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"old_version={old_version}\n")
+              out.write(f"new_version={new_version}\n")
+          PY
+
+      - name: Commit and push bumped version
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          NEW_VERSION: ${{ steps.bump.outputs.new_version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/precia/version.py .github/version-bumps.log
+          git commit -m "chore(release): bump patch to ${NEW_VERSION} after PR #${PR_NUMBER}"
+          git push origin main
