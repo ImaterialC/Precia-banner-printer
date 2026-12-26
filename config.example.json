@@ -1,0 +1,16 @@
+{
+  "paths": {
+    "priconnere_tl_root": "../PriconneRe-TL",
+    "kyouka_root": "../Kyouka-Asset-Explorer-Beta",
+    "workspace_dir": "_work",
+    "templates_dir": "templates",
+    "output_dir": "output"
+  },
+  "state": {
+    "truth_version_file": "_work/truth_state.json"
+  },
+  "deployment": {
+    "gacha_banner_subdir": "src/BepInEx/Translation/en/Texture/BannerGacha",
+    "general_banner_subdir": "src/BepInEx/Translation/en/Texture/Banner"
+  }
+}
