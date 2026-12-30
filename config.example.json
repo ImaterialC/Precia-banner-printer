@@ -1,9 +1,9 @@
 {
   "paths": {
     "priconnere_tl_root": "../PriconneRe-TL",
-    "kyouka_root": "../Kyouka-Asset-Explorer-Beta",
+    "kyouka_root": "../Kyouka-Asset-Explorer",
     "workspace_dir": "_work",
-    "templates_dir": "templates",
+    "templates_dir": "Template",
     "output_dir": "output"
   },
   "state": {

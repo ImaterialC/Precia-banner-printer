@@ -1,1 +1,1 @@
-"""Ecosystem integrations for PriconneRe-TL and Kyouka-Asset-Explorer-Beta."""
+"""Ecosystem integrations for PriconneRe-TL and Kyouka-Asset-Explorer."""
